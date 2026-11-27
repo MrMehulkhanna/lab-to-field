@@ -2,9 +2,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import GREEN, ORANGE, acc, bars, ece, figure, intro, remember, results, what_why_result
+from common import summary, GREEN, ORANGE, acc, bars, ece, figure, intro, remember, results, what_why_result
 
 intro("Build the simplest classifier by hand, understand every layer, and measure the gap.", "Course Modules 2 and 3 · Classification, building blocks, parameters, tensor shapes")
+
+summary("p2")
 
 what_why_result(
     "Built a 4-block CNN from scratch, traced every tensor shape and counted every parameter.",

@@ -1,9 +1,11 @@
 import pandas as pd
 import streamlit as st
 
-from common import GREEN, ORANGE, acc, bars, figure, intro, remember, what_why_result
+from common import summary, GREEN, ORANGE, acc, bars, figure, intro, remember, what_why_result
 
 intro("Change the training images so the model can't rely on things that differ in the field.", "Course Module 4 · Data augmentation")
+
+summary("p4")
 
 what_why_result(
     "A controlled **ablation**: same model and recipe, only the augmentation changes, one step at a time.",

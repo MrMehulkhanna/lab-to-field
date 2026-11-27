@@ -7,7 +7,7 @@ import onnxruntime as ort
 import streamlit as st
 from PIL import Image
 
-from common import EXPORT, ROOT
+from common import summary, EXPORT, ROOT
 
 MEAN, STD = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
 
@@ -79,6 +79,7 @@ classes, T, threshold = meta["classes"], meta["temperature"], meta["abstain_thre
 TEST_DIR = ROOT / "test_images"
 FILE_INFO = {"fp32": "17 MB · 64.4% field acc.", "fp16": "8.5 MB · 64.4% field acc.", "int8": "4.7 MB · 60.6% field acc."}
 st.caption("MobileNetV3 trained to work on real field photos. Runs on a CPU from an 8.5 MB ONNX file and says “not sure” instead of guessing.")
+summary("diagnose")
 
 left, right = st.columns([1, 1], gap="large")
 with left:

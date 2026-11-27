@@ -1,10 +1,12 @@
 import pandas as pd
 import streamlit as st
 
-from common import BLUE, GREEN, ORANGE, acc, bars, ece, figure, intro, remember, what_why_result
+from common import summary, BLUE, GREEN, ORANGE, acc, bars, ece, figure, intro, remember, what_why_result
 
 intro("Put the best choices together, check what the model looks at, and ship it small enough for a phone.",
       "Builds on Modules 3 and 5 · preview of Module 7 (edge deployment)")
+
+summary("p6")
 
 what_why_result(
     "Final model: MobileNetV3 trained on lab + field photos, background replacement, AdamW, label smoothing. Explained with Grad-CAM, exported to ONNX.",

@@ -3,10 +3,12 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from common import BLUE, GREEN, GREY, MOSS, ORANGE, acc, bars, ece, figure, intro, remember, what_why_result
+from common import summary, BLUE, GREEN, GREY, MOSS, ORANGE, acc, bars, ece, figure, intro, remember, what_why_result
 
 intro("How the model learns, and how we measure it, including whether its confidence can be trusted.",
       "Course Module 5 · Optimization, loss functions and metrics, activation functions")
+
+summary("p5")
 
 what_why_result(
     "Compared optimizers, losses and activations one at a time; measured accuracy, F1, the confusion matrix and **calibration**.",

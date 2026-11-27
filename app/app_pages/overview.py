@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import GREEN, ORANGE, acc, ece, figure
+from common import summary, GREEN, ORANGE, acc, ece, figure
 
 st.markdown("#### Crop disease detection that works on real farm photos, not just lab images")
 st.markdown(
@@ -10,6 +10,8 @@ st.markdown(
     "This project measures that gap honestly, closes part of it with the techniques from Modules 1–5, "
     "and makes the model say **“not sure”** when it doesn't know."
 )
+
+summary("overview")
 
 row = st.container(horizontal=True)
 row.metric("Scratch CNN, lab photos", f"{acc('02_simple_cnn', 'lab_test')}%", border=True)

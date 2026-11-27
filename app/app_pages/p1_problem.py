@@ -1,9 +1,11 @@
 import pandas as pd
 import streamlit as st
 
-from common import GREEN, GREY, ORANGE, bars, figure, intro, remember, what_why_result
+from common import summary, GREEN, GREY, ORANGE, bars, figure, intro, remember, what_why_result
 
 intro("Before training anything: what kind of problem is this, and can we trust the data?", "Course Module 1 · Understanding the vision problem")
+
+summary("p1")
 
 what_why_result(
     "Defined the task, picked the datasets, and audited them for leakage and shortcuts.",

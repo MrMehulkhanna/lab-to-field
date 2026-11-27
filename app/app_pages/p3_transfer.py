@@ -1,10 +1,12 @@
 import pandas as pd
 import streamlit as st
 
-from common import GREEN, MOSS, ORANGE, acc, bars, ece, intro, remember, what_why_result
+from common import summary, GREEN, MOSS, ORANGE, acc, bars, ece, intro, remember, what_why_result
 
 intro("Reuse networks that already learned from millions of images, and compare architectures on field accuracy.",
       "Course Modules 2 and 3 · Transfer learning, advanced architectures")
+
+summary("p3")
 
 what_why_result(
     "Replaced the last layer of pretrained networks with a 28-class layer; compared linear probe vs fine-tuning across 4 architectures.",
