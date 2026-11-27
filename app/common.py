@@ -77,11 +77,37 @@ def bars(df: pd.DataFrame, x: str, y: str, color: str | None = None, title: str 
 
 
 SUMMARIES = {
-    "overview": """My project is called Lab to Field. It is an AI that detects crop diseases from a photo of a leaf.
+    "overview": """**Project.** Lab to Field is an AI that identifies crop diseases from a photo of a leaf, and is built to work on real farm photos, not just clean lab photos.
 
-Most plant-disease AI is trained on lab photos: a single clean leaf on a grey board. These models score about 99% in the lab, but on real farm photos they drop to about 30%. This is called domain shift. My goal was to measure this gap honestly, reduce it, and make the model say "not sure" when it does not know.
+**Problem.** Most plant-disease AI is trained on lab photos: a single leaf on a grey board. These models score about 99% in the lab but only about 30% on real farm photos. This is called domain shift: the training photos look different from real-world photos. My goal was to measure this gap honestly, reduce it, and make the model say "not sure" when it does not know.
 
-The chart shows the journey. The first model got 8.9% on field photos, and the final model gets 64.4%. Each step is one module of the course.""",
+**Task.** The input is one leaf photo and the output is one disease name, so this is image classification. I do not need the location of the disease (detection) or its exact pixels (segmentation).
+
+**Data.** PlantVillage (54,306 lab photos) for training and PlantDoc (2,598 real field photos) for testing, using the 28 diseases both share. Chance level is 3.6%. The field test set has 236 photos and was never used for training or for choosing any setting; every choice was made on a separate validation set.
+
+**Making the test honest.** I found 37 leaves that appeared in both the training and test sets of the official split, and 15 PlantDoc images that were exact copies between train and test (found with perceptual hashing). This is data leakage, so I removed them. I also found a shortcut: using only the background corners of the photos, a simple model guessed the disease 46% of the time on lab photos but only 6% on field photos.
+
+**Baseline CNN.** I built a CNN from scratch: four blocks of convolution, batch normalization, ReLU and max pooling, then global average pooling, dropout and a final layer for 28 diseases. Shapes go from 3 × 224 × 224 to 256 × 14 × 14 to 28 outputs, with 396,092 parameters. It scored 95.8% on lab photos but only 8.9% on field photos, while still 78% confident.
+
+**Transfer learning.** I reused models pretrained on millions of images and compared a linear probe (only the last layer trained) with fine-tuning (all layers trained with a small learning rate). I compared ResNet-50 (residual connections), EfficientNet-B0 (compound scaling), MobileNetV3 (depthwise separable convolutions, built for phones) and DINOv2 (a Vision Transformer trained without labels on 142 million images). Pretraining raised field accuracy to about 30% (ResNet-50 32.2%, MobileNetV3 30.1%), and DINOv2 reached 46.2%. I deploy MobileNetV3 because it is small and fast.
+
+**Data augmentation.** I ran an ablation, changing one augmentation at a time: none, flips and crops, colour and blur, RandAugment, and background replacement. Background replacement, where I cut out the leaf and paste it on new backgrounds, worked best: about 13 points better, because the model can no longer use the background as a shortcut. RandAugment did not help because it does not target the real problem.
+
+**Training.** Optimizer: AdamW, compared with SGD with momentum; they were about equal and AdamW was better on validation. Learning rate 0.001 with a short warm-up and cosine decay, batch size 64, mixed precision. Loss: cross-entropy with label smoothing of 0.1, compared with plain cross-entropy and focal loss. Label smoothing reduced calibration error from 0.44 to 0.16. Focal loss did not help because the classes were already balanced. ReLU, SiLU and GELU activations differed by only about 1 point.
+
+**Metrics and confidence.** I used accuracy, precision, recall, macro-F1, the confusion matrix, and calibration error (whether the model's confidence is honest), with 95% confidence intervals. Temperature scaling (T = 0.90) adjusts the confidence without changing the prediction. The app says "not sure" when the top probability is below 54%.
+
+**Final model.** MobileNetV3 trained on lab photos plus real field photos, with background replacement, AdamW and label smoothing. It reaches 64.4% on real field photos (95% CI 58.1–70.3%), up from 8.9%. Calibration error is 0.09 (0.11 as deployed). It answers 71% of photos and is right on 77.8% of them. Grad-CAM heatmaps show where it looks.
+
+**Deployment.** Exported to ONNX. FP16 is 8.5 MB with no accuracy loss; INT8 is 4.7 MB but loses 3.8 points. It runs offline on a CPU in this Streamlit app.
+
+**Comparison.** Published lab-trained models get about 30% on field photos, and my baseline matched that (ResNet-50 32.2% vs the published 32.05%). Very large models reach about 77%, but mine is phone-sized and works offline. GPT-4.1 names crop and disease correctly only 36.6% of the time in a published test and needs internet. My contribution is an honest, calibrated, offline system, not the highest raw accuracy.
+
+**Novelty.** Removing leakage from standard datasets, a controlled augmentation comparison including background replacement, honest confidence with "not sure" on a small model, and choosing every setting on validation only.
+
+**Limitations and future work.** The test set is small (236 photos), there is no wheat or rice, and the model sometimes still looks at the background. Next: Punjab field photos, learning from the larger DINOv2 model, accurate INT8, and an Android app.
+
+**Conclusion.** Lab accuracy can be misleading, so always test on real data; remove leakage and shortcuts before trusting any number; and a model that knows when it is unsure is more useful.""",
     "p1": """The input is one leaf photo and the output is one disease name. I do not need the location of the disease or its exact pixels, so this is image classification, not detection or segmentation.
 
 I used two datasets: PlantVillage (lab photos) for training, and PlantDoc (real field photos) for testing, with the 28 diseases both datasets share.
