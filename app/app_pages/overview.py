@@ -16,7 +16,7 @@ row.metric("Scratch CNN, lab photos", f"{acc('02_simple_cnn', 'lab_test')}%", bo
 row.metric("Scratch CNN, field photos", f"{acc('02_simple_cnn')}%", border=True)
 row.metric("Final model, field photos", f"{acc('05_final_field')}%", f"+{acc('05_final_field') - acc('02_simple_cnn'):.1f} pts", border=True)
 row.metric("Calibration error", f"{ece('05_final_field'):.2f}", f"{ece('05_final_field') - ece('02_simple_cnn'):.2f}",
-           delta_color="inverse", border=True)
+           delta_color="inverse", border=True, help="0.09 from label smoothing alone; 0.11 as deployed with temperature scaling (T = 0.90).")
 row.metric("Model size", "8.5 MB", "runs offline", delta_color="off", border=True)
 
 left, right = st.columns([3, 2], gap="large")

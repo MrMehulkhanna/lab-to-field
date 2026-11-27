@@ -19,10 +19,11 @@ phone-sized model (8.5 MB, runs offline on a CPU) with a Streamlit demo.
 | ResNet-50, fine-tuned | lab photos | 98.9% | 32.2% (27–39) | 0.41 |
 | DINOv2 ViT-S, frozen | lab photos | 97.6% | 46.2% (40–53) | 0.33 |
 | MobileNetV3 + background replacement | lab photos | 97.9% | 39.0% (33–45) | 0.43 |
-| **Final: MobileNetV3, field track, bg aug, label smoothing** | lab + field photos | 98.0% | **64.4%** (58–70) | **0.09** |
+| **Final: MobileNetV3, field track, bg aug, label smoothing** | lab + field photos | 98.0% | **64.4%** (58.1–70.3) | **0.09** (0.11 deployed) |
 
 - Chance level is 3.6% (28 classes). The field test is **PlantDoc test** (236 photos), never used for training or for choosing settings.
-- With abstention, the final model answers **71%** of field photos at **77.8%** accuracy, and says "not sure" on the rest.
+- With abstention (threshold 0.54, chosen on validation), the final model answers **71%** of field photos at **77.8%** accuracy, and says "not sure" on the rest.
+- Calibration error is **0.09** from label smoothing alone and **0.11** as deployed with temperature scaling (T = 0.90, fitted on validation).
 - FP16 ONNX: **8.5 MB**, same accuracy as FP32 (16.9 MB). INT8: 4.7 MB but −3.8 points (needs quantization-aware training).
 
 ## What we found
@@ -33,6 +34,18 @@ phone-sized model (8.5 MB, runs offline on a CPU) with a Streamlit demo.
 4. **Targeted augmentation beats generic augmentation.** Background replacement adds ~13 points; RandAugment adds nothing.
 5. **Real field photos are worth the most:** ~2,000 PlantDoc photos lift MobileNetV3 from 30% to 64%.
 6. **Label smoothing makes the model honest:** calibration error 0.44 → 0.16 at similar accuracy.
+
+## Training setup
+
+| Setting | Value |
+|---|---|
+| Final model | MobileNetV3-Large (ImageNet-pretrained), fine-tuned on lab + PlantDoc train photos |
+| Optimizer | **AdamW** (compared with SGD + Nesterov momentum), weight decay 1e-4 |
+| Learning rate | 1e-3 peak (SGD 1e-2), 5% linear warm-up, then cosine decay |
+| Loss | **Cross-entropy with label smoothing 0.1** (compared with plain cross-entropy and focal loss) |
+| Augmentation | Background replacement with field-photo crops (bg_field) + crop, flip, colour jitter, blur, rotation |
+| Input / batch / epochs | 224 × 224, batch 64, 8 epochs, mixed precision (FP16) |
+| Selection | Best epoch and every setting chosen on field validation; field test only reported |
 
 ## Honest-evaluation checklist
 
@@ -53,7 +66,7 @@ notebooks/            one notebook per course module, each with strategy, concep
   05_training_choices        M5: optimizers, losses, activations, metrics, calibration, abstention, final model
   06_explain_and_export      Grad-CAM, ONNX export, FP16/INT8
 src/lab_to_field/     reusable code: config, data, models, train, metrics, calibrate, experiment
-app/                  Streamlit website: overview, step-by-step explanation pages (1–6), diagnose, slides
+app/                  Streamlit website: overview, step-by-step explanation pages (1–6), diagnose a leaf
 test_images/          put your own leaf photos here to test them in the app ("My test photos")
 scripts/              data download, notebook runner
 results/              metrics (JSON) and figures

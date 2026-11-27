@@ -13,8 +13,9 @@ what_why_result(
 )
 
 row = st.container(horizontal=True)
-row.metric("Field test accuracy", f"{acc('05_final_field')}%", "95% CI 58–70%", delta_color="off", border=True)
-row.metric("Calibration error", f"{ece('05_final_field'):.2f}", "down from 0.69", delta_color="off", border=True)
+row.metric("Field test accuracy", f"{acc('05_final_field')}%", "95% CI 58.1–70.3%", delta_color="off", border=True)
+row.metric("Calibration error", f"{ece('05_final_field'):.2f}", "0.11 as deployed (T = 0.90)", delta_color="off", border=True,
+           help="0.09 from label smoothing alone; 0.11 with the temperature used in the app. The baseline CNN had 0.69.")
 row.metric("Photos answered", "71%", "says “not sure” on the rest", delta_color="off", border=True)
 row.metric("Accuracy when it answers", "77.8%", border=True)
 
@@ -63,7 +64,7 @@ with c2:
                 "- INT8 with quantization-aware training\n- Leaf segmentation (Module 6) and an Android app")
 
 remember([
-    f"Final: **{acc('05_final_field')}% field**, calibration error **{ece('05_final_field')}**, answers 71% of photos at 77.8%.",
+    f"Final: **{acc('05_final_field')}% field** (95% CI 58.1–70.3%), calibration error **{ece('05_final_field')}** (0.11 as deployed), answers 71% of photos at 77.8%.",
     "**Grad-CAM** = class-score gradients on the last conv maps → heatmap of where the model looked.",
     "**ONNX** runs anywhere; **FP16** 8.5 MB with no loss; **INT8** loses 3.8 points.",
     "Three lessons: lab accuracy lies · remove leakage and shortcuts · a model that knows when it's unsure is more useful.",
