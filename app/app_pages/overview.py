@@ -11,7 +11,8 @@ st.markdown(
     "and makes the model say **“not sure”** when it doesn't know."
 )
 
-summary("overview")
+summary("pitch")
+summary("overview", "Full project details", ":material/description:")
 
 row = st.container(horizontal=True)
 row.metric("Scratch CNN, lab photos", f"{acc('02_simple_cnn', 'lab_test')}%", border=True)
