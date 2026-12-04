@@ -77,15 +77,6 @@ def bars(df: pd.DataFrame, x: str, y: str, color: str | None = None, title: str 
 
 
 SUMMARIES = {
-    "pitch": """**The problem.** Many research papers say they can detect plant diseases with 99% accuracy. But they test on PlantVillage, which is lab photos: one clean leaf on a plain board. Give these models a real photo from a farm and accuracy drops to around 30%. A farmer in Punjab will take a messy phone photo, not a lab photo. So I set out to measure this lab-to-field gap honestly and reduce it.
-
-**What I found.** My CNN built from scratch got **95.8% on lab photos** but only **8.9% on field photos**, and it was still 78% confident: confidently wrong. The reason was that the model was cheating with the background. Using only the corner pixels of the image, a model could guess the disease 46% of the time on lab photos. I also found data leakage: 37 leaves were in both train and test in the official split, and 15 duplicate images were in PlantDoc. I removed both, so the numbers are honest.
-
-**How I improved it.** Transfer learning with pretrained models raised field accuracy to about 30%, and self-supervised DINOv2 reached 46%. Background replacement, pasting the leaf onto new backgrounds, removed the shortcut and added about 13 points. Label smoothing fixed overconfidence, cutting calibration error from 0.44 to 0.16. Adding real field photos to training gave the final **MobileNetV3: 64.4% on field photos**.
-
-**The app.** The most important feature is that the model **says "not sure"** when its confidence is low. It answers 71% of photos, and when it answers, it is right **77.8%** of the time. Otherwise it tells the farmer to take a clearer photo or ask an agriculture officer. Grad-CAM shows where the model is looking. The model is only **8.5 MB**, runs **offline on a CPU**, and is deployed as this Streamlit app.
-
-**The lesson.** Lab accuracy is misleading. Remove shortcuts and leakage before trusting any number. A model that knows when it is unsure is more useful to a farmer.""",
     "overview": """**Project.** Lab to Field is an AI that identifies crop diseases from a photo of a leaf, and is built to work on real farm photos, not just clean lab photos.
 
 **Problem.** Most plant-disease AI is trained on lab photos: a single leaf on a grey board. These models score about 99% in the lab but only about 30% on real farm photos. This is called domain shift: the training photos look different from real-world photos. My goal was to measure this gap honestly, reduce it, and make the model say "not sure" when it does not know.
@@ -157,7 +148,7 @@ For each photo it shows the top 3 diseases with their probabilities, and below, 
 }
 
 
-def summary(key: str, label: str = "Summary", icon: str = ":material/notes:"):
+def summary(key: str):
     """A collapsed summary of the page, written in plain first-person prose."""
-    with st.expander(label, icon=icon):
+    with st.expander("Summary", icon=":material/notes:"):
         st.markdown(SUMMARIES[key])

@@ -2,7 +2,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import summary, GREEN, ORANGE, acc, ece, figure
+from common import SUMMARIES, GREEN, ORANGE, acc, ece, figure
 
 st.markdown("#### Crop disease detection that works on real farm photos, not just lab images")
 st.markdown(
@@ -11,8 +11,20 @@ st.markdown(
     "and makes the model say **“not sure”** when it doesn't know."
 )
 
-summary("pitch")
-summary("overview", "Full project details", ":material/description:")
+PITCH = """**The problem.** Many research papers say they can detect plant diseases with 99% accuracy. But they test on PlantVillage, which is lab photos: one clean leaf on a plain board. Give these models a real photo from a farm and accuracy drops to around 30%. A farmer in Punjab will take a messy phone photo, not a lab photo. So I set out to measure this lab-to-field gap honestly and reduce it.
+
+**What I found.** My CNN built from scratch got **95.8% on lab photos** but only **8.9% on field photos**, and it was still 78% confident: confidently wrong. The reason was that the model was cheating with the background. Using only the corner pixels of the image, a model could guess the disease 46% of the time on lab photos. I also found data leakage: 37 leaves were in both train and test in the official split, and 15 duplicate images were in PlantDoc. I removed both, so the numbers are honest.
+
+**How I improved it.** Transfer learning with pretrained models raised field accuracy to about 30%, and self-supervised DINOv2 reached 46%. Background replacement, pasting the leaf onto new backgrounds, removed the shortcut and added about 13 points. Label smoothing fixed overconfidence, cutting calibration error from 0.44 to 0.16. Adding real field photos to training gave the final **MobileNetV3: 64.4% on field photos**.
+
+**The app.** The most important feature is that the model **says "not sure"** when its confidence is low. It answers 71% of photos, and when it answers, it is right **77.8%** of the time. Otherwise it tells the farmer to take a clearer photo or ask an agriculture officer. Grad-CAM shows where the model is looking. The model is only **8.5 MB**, runs **offline on a CPU**, and is deployed as this Streamlit app.
+
+**The lesson.** Lab accuracy is misleading. Remove shortcuts and leakage before trusting any number. A model that knows when it is unsure is more useful to a farmer."""
+
+with st.expander("Summary", icon=":material/notes:"):
+    st.markdown(PITCH)
+with st.expander("Full project details", icon=":material/description:"):
+    st.markdown(SUMMARIES["overview"])
 
 row = st.container(horizontal=True)
 row.metric("Scratch CNN, lab photos", f"{acc('02_simple_cnn', 'lab_test')}%", border=True)
